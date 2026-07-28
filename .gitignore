@@ -1,0 +1,40 @@
+# ── Maven ─────────────────────────────────────────────────────────────────────
+target/
+*.jar
+*.war
+*.class
+.mvn/wrapper/maven-wrapper.jar
+
+# ── IDE ───────────────────────────────────────────────────────────────────────
+.idea/
+*.iml
+*.iws
+.classpath
+.project
+.settings/
+*.launch
+.vscode/
+
+# ── Variables de entorno (NUNCA subir) ────────────────────────────────────────
+.env
+.env.local
+.env.production
+
+# ── AWS / Seguridad ───────────────────────────────────────────────────────────
+*.pem
+*.key
+*.p12
+credentials
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
+logs/
+*.log
+
+# ── OS ────────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+node_modules/
+config/secrets/*.json
+dist/
+

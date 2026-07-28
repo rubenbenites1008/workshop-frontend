@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-surface font-body text-ink-primary antialiased;
+    margin: 0;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+
+  /* Ritmo tipográfico consistente */
+  h1, h2, h3, h4 { @apply font-display text-ink-primary; letter-spacing: -0.01em; }
+  p { @apply leading-relaxed; }
+
+  ::selection {
+    @apply bg-brand-500/30 text-ink-primary;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-400/70 ring-offset-2 ring-offset-surface;
+  }
+
+  /* Scrollbar refinado */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { @apply bg-transparent; }
+  ::-webkit-scrollbar-thumb { @apply rounded-full bg-surface-border; }
+  ::-webkit-scrollbar-thumb:hover { @apply bg-ink-disabled; }
+}
+
+@layer components {
+  .focus-ring {
+    @apply outline-none ring-2 ring-brand-400 ring-offset-2 ring-offset-surface;
+  }
+
+  /* Botón primario consistente — opcional, úsalo donde quieras */
+.btn-primary {
+  @apply text-white font-semibold rounded-md transition-all duration-300;
+  background-image: linear-gradient(to right, #e74c3c, #b03a2e);
+}
+
+.btn-primary:hover {
+  background-image: linear-gradient(to right, #ff6b5a, #c0392b);
+}
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-surface-border bg-surface-secondary px-4 py-2
+           text-sm font-medium text-ink-secondary transition hover:border-brand-500/40 hover:text-ink-primary;
+  }
+
+  /* Chip / badge base */
+.chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-blueBrand-400 bg-blueBrand-400/10 border-blueBrand-400/25
+         text-xs font-medium backdrop-blur;
+}
+
+  /* Card base reutilizable */
+  .card {
+    @apply rounded-lg border border-surface-border bg-surface-secondary shadow-card;
+  }
+}
+
+@layer utilities {
+  /* Texto con degradado de marca */
+  .text-gradient-brand {
+    background: linear-gradient(135deg, #f5c9ae 0%, #e37a4a 50%, #d95a28 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .text-outline {
+  text-shadow: 
+    -2px -2px 0 #000,  
+     2px -2px 0 #000,  
+    -1px  1px 0 #000,  
+     1px  1px 0 #000;
+}
+
+
+  /* Línea divisoria sutil con fade */
+  .divider-fade {
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+    height: 1px;
+  }
+}

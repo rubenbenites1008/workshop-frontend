@@ -15,6 +15,7 @@ import { useAuthStore } from '@/store/authStore';
 import { useProgresoStore } from '@/store/progresoStore';
 import type { EstadoCompra } from '@/types/compra.types';
 import { extractErrorMessage } from '@/utils/apiHelper';
+import { getLeccionId, sortLecciones } from '@/utils/lecciones';
 import { buildEmbedUrl } from '@/utils/youtube';
 
 function getYouTubeId(teaserUrl: string): string | null {
@@ -53,14 +54,22 @@ export default function ClaseDetallePage() {
   const [purchaseOpen, setPurchaseOpen] = useState(false);
 
   const { data: clase, isLoading, isError, error } = useClaseDetalle(claseId ?? '');
-  const { data: progreso } = useProgreso(isAuthenticated ? (claseId ?? '') : '');
-  const { data: misCompras } = useMisCompras();
+  const {
+    data: misCompras,
+    isLoading: comprasLoading,
+    isError: comprasError,
+    refetch: refetchCompras,
+  } = useMisCompras(isAuthenticated);
+  const compraDeEstaClase = misCompras?.find((compra) => compra.claseId === claseId);
+  const estadoCompra: EstadoCompra | undefined = compraDeEstaClase?.estado;
+  const tieneAcceso = compraDeEstaClase?.accesoOtorgado === true;
+  const { data: progreso } = useProgreso(isAuthenticated && tieneAcceso ? (claseId ?? '') : '');
   const { data: valoraciones = [] } = useValoraciones(claseId ?? '');
   const leccionesCompletadasLocal = useProgresoStore(
     (state) => state.leccionesCompletadas[claseId ?? ''] ?? new Set<string>()
   );
 
-  if (isLoading) return <ClaseDetalleSkeleton />;
+  if (isLoading || (isAuthenticated && comprasLoading)) return <ClaseDetalleSkeleton />;
 
   if (isError) {
     return (
@@ -76,12 +85,10 @@ export default function ClaseDetallePage() {
 
   if (!clase) return null;
 
-  const compraDeEstaClase = misCompras?.find((compra) => compra.claseId === claseId);
-  const estadoCompra: EstadoCompra | undefined = compraDeEstaClase?.estado;
-  const tieneAcceso = compraDeEstaClase?.accesoOtorgado === true;
   const yaValoro = isAuthenticated && valoraciones.some((valoracion) => valoracion.usuarioId === user?.email);
-  const leccionesSorted = [...clase.lecciones].sort((a, b) => a.orden - b.orden);
+  const leccionesSorted = sortLecciones(clase.lecciones);
   const primeraLeccion = leccionesSorted[0];
+  const primeraLeccionId = primeraLeccion ? getLeccionId(primeraLeccion) : undefined;
   const completadas = new Set([...leccionesCompletadasLocal]);
 
   return (
@@ -126,8 +133,10 @@ export default function ClaseDetallePage() {
             <CoursePurchasePanel
               isAuthenticated={isAuthenticated}
               tieneAcceso={tieneAcceso}
+              comprasError={isAuthenticated && comprasError}
+              onReintentarVerificacion={() => void refetchCompras()}
               estadoCompra={estadoCompra}
-              primeraLeccionId={primeraLeccion?.id}
+              primeraLeccionId={primeraLeccionId}
               ultimaLeccionId={progreso?.ultimaLeccionId ?? undefined}
               leccionesVistas={progreso?.leccionesVistas ?? 0}
               claseId={clase.id}
@@ -208,6 +217,8 @@ export default function ClaseDetallePage() {
 interface PurchasePanelProps {
   isAuthenticated: boolean;
   tieneAcceso: boolean;
+  comprasError: boolean;
+  onReintentarVerificacion: () => void;
   estadoCompra: EstadoCompra | undefined;
   primeraLeccionId: string | undefined;
   ultimaLeccionId: string | undefined;
@@ -221,6 +232,8 @@ interface PurchasePanelProps {
 function CoursePurchasePanel({
   isAuthenticated,
   tieneAcceso,
+  comprasError,
+  onReintentarVerificacion,
   estadoCompra,
   primeraLeccionId,
   ultimaLeccionId,
@@ -243,6 +256,10 @@ function CoursePurchasePanel({
         {!isAuthenticated ? (
           <Button className="w-full" onClick={() => navigate('/')}>
             Iniciar sesion para acceder
+          </Button>
+        ) : comprasError ? (
+          <Button className="w-full" variant="secondary" onClick={onReintentarVerificacion}>
+            No pudimos verificar tu acceso — reintentar
           </Button>
         ) : tieneAcceso ? (
           <Button

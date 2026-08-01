@@ -47,6 +47,7 @@ export default function CallbackPage() {
           {
             email: response.email,
             nombre: response.nombre,
+            fotoUrl: response.fotoUrl ?? null,
             rol: response.rol,
             nivelRecomendado: response.nivelRecomendado,
             formularioNivelCompletado: response.formularioNivelCompletado,

@@ -13,7 +13,8 @@ export interface ClaseResumen {
 }
 
 export interface Leccion {
-  id: string;
+  id?: string;
+  leccionId?: string;
   titulo: string;
   descripcion: string;
   orden: number;

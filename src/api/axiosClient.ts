@@ -38,10 +38,13 @@ axiosClient.interceptors.response.use(
   async (error) => {
     const original = error.config as AxiosRequestConfig & { _retry?: boolean };
 
-    // Intentar refresh si es 401 (no autenticado) o 403 (este backend responde 403
-    // en vez de 401 cuando el access token expiro o es invalido) y aun no reintentamos
+    // Intentar refresh únicamente si es 401 (no autenticado: token ausente,
+    // inválido o expirado — ver JwtAuthenticationEntryPoint en el backend).
+    // Un 403 significa "estás autenticado pero no tienes permiso sobre ESTE
+    // recurso" (ej. una clase que no compraste) — no implica sesión inválida,
+    // así que no debe disparar un refresh ni un logout.
     const status = error.response?.status;
-    if ((status !== 401 && status !== 403) || original._retry) {
+    if (status !== 401 || original._retry) {
       return Promise.reject(error);
     }
 

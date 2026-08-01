@@ -26,6 +26,14 @@ export async function apiPut<T>(url: string, body?: unknown): Promise<T> {
 }
 
 /**
+ * PATCH genérico — desenvuelve ApiResponse<T> y retorna T directamente.
+ */
+export async function apiPatch<T>(url: string, body?: unknown): Promise<T> {
+  const { data } = await axiosClient.patch<ApiResponse<T>>(url, body);
+  return data.data;
+}
+
+/**
  * DELETE genérico — desenvuelve ApiResponse<T> y retorna T directamente.
  */
 export async function apiDelete<T>(url: string): Promise<T> {

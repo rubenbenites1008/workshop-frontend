@@ -12,6 +12,7 @@ export interface AuthResponse {
   expiresIn: number;
   email: string;
   nombre: string;
+  fotoUrl?: string | null;
   rol: UserRole;
   nivelRecomendado: NivelClase | null;
   formularioNivelCompletado: boolean;

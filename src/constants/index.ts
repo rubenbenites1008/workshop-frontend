@@ -16,6 +16,7 @@ export const ROUTES = {
 export const QUERY_KEYS = {
   CLASES:         (nivel?: string) => ['clases', nivel ?? 'todos'] as const,
   CLASE_DETALLE:  (id: string) => ['clases', id] as const,
+  CLASE_LECCIONES: (id: string) => ['clases', id, 'lecciones'] as const,
   MIS_CLASES:     ['mis-clases'] as const,
   COMPRAS:        ['compras'] as const,
   MIS_COMPRAS:    ['compras', 'mis-cursos'] as const,
@@ -23,6 +24,8 @@ export const QUERY_KEYS = {
   PROGRESO:       (claseId: string) => ['progreso', claseId] as const,
   REVIEWS:        (claseId: string) => ['reviews', claseId] as const,
   VIDEO:          (leccionId: string) => ['video', leccionId] as const,
+  NOTIFICACIONES:        ['notificaciones'] as const,
+  NOTIFICACIONES_COUNT:  ['notificaciones', 'no-leidas', 'count'] as const,
 } as const;
 
 export const ESTADO_COMPRA_LABEL: Record<string, string> = {

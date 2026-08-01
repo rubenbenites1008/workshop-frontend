@@ -7,6 +7,7 @@ import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { useClaseDetalle } from '@/hooks/useClases';
 import { useProgreso, useCompletarLeccion } from '@/hooks/useProgreso';
 import { useVideo } from '@/hooks/useVideo';
+import { getLeccionId } from '@/utils/lecciones';
 
 export default function PlayerPage() {
   const { claseId, leccionId } = useParams<{ claseId: string; leccionId: string }>();
@@ -34,9 +35,10 @@ export default function PlayerPage() {
   }
 
   const leccionesClase = clase?.lecciones ?? [];
-  const indexActual = leccionesClase.findIndex((l) => l.id === leccionId);
+  const indexActual = leccionesClase.findIndex((l) => getLeccionId(l) === leccionId);
   const leccionActual = leccionesClase[indexActual];
   const siguienteLeccion = leccionesClase[indexActual + 1] ?? null;
+  const siguienteLeccionId = siguienteLeccion ? getLeccionId(siguienteLeccion) : undefined;
 
   const handleVideoEnd = () => {
     if (completingLeccionRef.current === leccionId) return;
@@ -49,8 +51,8 @@ export default function PlayerPage() {
         } else {
           toast.success(`Lección completada — ${nuevoProgreso.porcentaje.toFixed(0)}% del curso`);
         }
-        if (siguienteLeccion) {
-          navigate(`/clases/${claseId}/leccion/${siguienteLeccion.id}`);
+        if (siguienteLeccionId) {
+          navigate(`/clases/${claseId}/leccion/${siguienteLeccionId}`);
         }
       },
       onError: () => {
@@ -64,7 +66,7 @@ export default function PlayerPage() {
   };
 
   const handleSiguienteLeccion = () => {
-    if (siguienteLeccion) navigate(`/clases/${claseId}/leccion/${siguienteLeccion.id}`);
+    if (siguienteLeccionId) navigate(`/clases/${claseId}/leccion/${siguienteLeccionId}`);
   };
 
   if (loadingVideo || loadingClase) {
@@ -129,7 +131,7 @@ export default function PlayerPage() {
                   {leccionActual?.titulo}
                 </h1>
               </div>
-              {siguienteLeccion && (
+              {siguienteLeccionId && (
                 <button
                   onClick={handleSiguienteLeccion}
                   className="btn-primary hidden shrink-0 sm:inline-flex"
@@ -146,7 +148,7 @@ export default function PlayerPage() {
               </p>
             )}
 
-            {siguienteLeccion && (
+            {siguienteLeccionId && (
               <button onClick={handleSiguienteLeccion} className="btn-primary mt-4 w-full sm:hidden">
                 Siguiente: {siguienteLeccion.titulo}
                 <span aria-hidden>→</span>
@@ -186,13 +188,14 @@ export default function PlayerPage() {
 
             <div className="space-y-1.5">
               {leccionesClase.map((leccion, index) => {
-                const esActual = leccion.id === leccionId;
+                const itemLeccionId = getLeccionId(leccion);
+                const esActual = itemLeccionId === leccionId;
                 const estaVista = progreso ? index < progreso.leccionesVistas : false;
 
                 return (
                   <button
-                    key={leccion.id}
-                    onClick={() => navigate(`/clases/${claseId}/leccion/${leccion.id}`)}
+                    key={itemLeccionId ?? `${leccion.orden}-${index}`}
+                    onClick={() => itemLeccionId && navigate(`/clases/${claseId}/leccion/${itemLeccionId}`)}
                     className={[
                       'group flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-all',
                       esActual

@@ -2,14 +2,18 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 
 import { useAuth } from '@/hooks/useAuth';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { ROUTES } from '@/constants';
 import { LoginModal } from './LoginModal';
+import { NotificationBell } from './NotificationBell';
 
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
-  const { user, isAuthenticated, isAdmin, logout } = useAuth();
+  const { user: authUser, isAuthenticated, isAdmin, logout } = useAuth();
+  const { user: currentUser } = useCurrentUser();
+  const user = currentUser ?? authUser;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -75,13 +79,12 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
         <div className="hidden items-center gap-3 md:flex">
           {isAuthenticated ? (
             <>
+              <NotificationBell />
               <Link
                 to={ROUTES.PERFIL}
                 className="flex items-center gap-2.5 rounded-full border border-surface-border bg-gray-900 py-1 pl-1 pr-3 transition hover:border-brand-500/50"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-brand text-xs font-semibold text-white">
-                  {initial}
-                </span>
+                <NavbarAvatar fotoUrl={user?.fotoUrl} initial={initial} />
                 <span className="max-w-[140px] truncate text-sm text-white">{user?.nombre}</span>
               </Link>
               <button onClick={handleLogout} className="btn-primary h-9 px-3 py-0 text-sm">
@@ -151,5 +154,26 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 
       <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
     </header>
+  );
+}
+
+function NavbarAvatar({ fotoUrl, initial }: { fotoUrl?: string | null; initial: string }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const imageSrc = imageFailed ? undefined : fotoUrl ?? undefined;
+
+  return (
+    <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-brand text-xs font-semibold text-white">
+      {imageSrc ? (
+        <img
+          src={imageSrc}
+          alt=""
+          referrerPolicy="no-referrer"
+          className="h-full w-full object-cover"
+          onError={() => setImageFailed(true)}
+        />
+      ) : (
+        initial
+      )}
+    </span>
   );
 }

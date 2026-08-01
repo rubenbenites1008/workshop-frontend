@@ -19,6 +19,14 @@ export function useClaseDetalle(id: string) {
   });
 }
 
+export function useLeccionesClase(id: string, enabled = true) {
+  return useQuery({
+    queryKey: QUERY_KEYS.CLASE_LECCIONES(id),
+    queryFn:  () => clasesApi.listarLecciones(id),
+    enabled:  Boolean(id) && enabled,
+  });
+}
+
 export function useMisClases() {
   return useQuery({
     queryKey: QUERY_KEYS.MIS_CLASES,

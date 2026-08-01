@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { Leccion } from '@/types/clase.types';
+import { getLeccionId, sortLecciones } from '@/utils/lecciones';
 
 interface Props {
   claseId: string;
@@ -16,13 +17,14 @@ export function LeccionList({
   leccionesCompletadas = new Set(),
   accesoDesbloqueado = false,
 }: Props) {
-  const sorted = [...lecciones].sort((a, b) => a.orden - b.orden);
+  const sorted = sortLecciones(lecciones);
 
   return (
     <div className="flex flex-col divide-y divide-surface-border overflow-hidden rounded-lg border border-surface-border">
       {sorted.map((leccion, idx) => {
-        const isActive    = leccion.id === leccionActivaId;
-        const isCompleted = leccionesCompletadas.has(leccion.id);
+        const leccionId = getLeccionId(leccion);
+        const isActive    = leccionId === leccionActivaId;
+        const isCompleted = leccionId ? leccionesCompletadas.has(leccionId) : false;
         const canPlay     = accesoDesbloqueado;
 
         const content = (
@@ -70,12 +72,12 @@ export function LeccionList({
           </div>
         );
 
-        return canPlay ? (
-          <Link key={leccion.id} to={`/clases/${claseId}/leccion/${leccion.id}`}>
+        return canPlay && leccionId ? (
+          <Link key={leccionId} to={`/clases/${claseId}/leccion/${leccionId}`}>
             {content}
           </Link>
         ) : (
-          <div key={leccion.id}>{content}</div>
+          <div key={leccionId ?? `${leccion.orden}-${idx}`}>{content}</div>
         );
       })}
     </div>

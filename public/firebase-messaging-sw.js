@@ -9,12 +9,12 @@ importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js
 importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js');
 
 firebase.initializeApp({
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  apiKey: 'AIzaSyC19ayjbpmZz9cnQhaAO2IciGo8L85AcHw',
+  authDomain: 'workshop-3d2cc.firebaseapp.com',
+  projectId: 'workshop-3d2cc',
+  storageBucket: 'workshop-3d2cc.firebasestorage.app',
+  messagingSenderId: '558691329936',
+  appId: '1:558691329936:web:018a542a2f64ae45d97515',
 });
 
 const messaging = firebase.messaging();

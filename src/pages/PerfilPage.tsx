@@ -7,19 +7,7 @@ import { ROUTES } from '@/constants';
 import { useAuth } from '@/hooks/useAuth';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useMisCompras } from '@/hooks/useCompras';
-import type { NivelClase, UserRole } from '@/types/auth.types';
-
-const NIVEL_LABEL: Record<NivelClase, string> = {
-  BASICO: 'Basico',
-  INTERMEDIO: 'Intermedio',
-  AVANZADO: 'Avanzado',
-};
-
-const NIVEL_COLOR: Record<NivelClase, string> = {
-  BASICO: 'text-blueBrand-400 bg-blueBrand-400/10 border-blueBrand-400/25',
-  INTERMEDIO: 'text-warning bg-warning/10 border-warning/25',
-  AVANZADO: 'text-success bg-success/10 border-success/25',
-};
+import type { UserRole } from '@/types/auth.types';
 
 const ROL_LABEL: Record<UserRole, string> = {
   ADMIN: 'Administrador',
@@ -88,19 +76,6 @@ export default function PerfilPage() {
 
             <div className="mt-5 flex flex-wrap items-center gap-2">
               <span className="chip">{rolLabel}</span>
-              {user?.nivelRecomendado && (
-                <span className={['chip', NIVEL_COLOR[user.nivelRecomendado]].join(' ')}>
-                  Nivel {NIVEL_LABEL[user.nivelRecomendado]}
-                </span>
-              )}
-              {!user?.formularioNivelCompletado && (
-                <Link
-                  to={ROUTES.ONBOARDING_NIVEL}
-                  className="chip border-brand-500/30 bg-brand-500/10 text-brand-300 transition hover:border-brand-400 hover:text-brand-200"
-                >
-                  Completa tu evaluacion de nivel &rarr;
-                </Link>
-              )}
             </div>
           </div>
 

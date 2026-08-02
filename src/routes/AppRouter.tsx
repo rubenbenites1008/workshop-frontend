@@ -12,7 +12,6 @@ const ClaseDetallePage = lazy(() => import('@/pages/ClaseDetallePage'));
 const PlayerPage       = lazy(() => import('@/pages/PlayerPage'));
 const MisClasesPage    = lazy(() => import('@/pages/MisClasesPage'));
 const PerfilPage       = lazy(() => import('@/pages/PerfilPage'));
-const OnboardingNivelPage = lazy(() => import('@/pages/OnboardingNivelPage'));
 const AdminPage        = lazy(() => import('@/pages/AdminPage'));
 const CallbackPage     = lazy(() => import('@/pages/auth/CallbackPage'));
 const NotFoundPage     = lazy(() => import('@/pages/NotFoundPage'));
@@ -42,7 +41,6 @@ const router = createBrowserRouter([
     children: [
       { path: '/clases/:claseId/leccion/:leccionId', element: withLayout(PlayerPage) },
       { path: '/perfil',                             element: withLayout(PerfilPage) },
-      { path: '/mi-nivel',                           element: withLayout(OnboardingNivelPage) },
     ],
   },
 

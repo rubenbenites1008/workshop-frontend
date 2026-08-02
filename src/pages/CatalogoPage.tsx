@@ -1,33 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useDeferredValue, useState } from 'react';
 
 import { ClaseCard, ClaseCardSkeleton } from '@/components/clases/ClaseCard';
 import { useClases } from '@/hooks/useClases';
-import { useCurrentUser } from '@/hooks/useCurrentUser';
-import type { NivelClase } from '@/types/auth.types';
 import { extractErrorMessage } from '@/utils/apiHelper';
 
-const nivelOptions: Array<{ value: NivelClase; label: string }> = [
-  { value: 'BASICO', label: 'Principiante' },
-  { value: 'INTERMEDIO', label: 'Intermedio' },
-  { value: 'AVANZADO', label: 'Avanzado' },
-];
-
 export default function CatalogoPage() {
-  const { user } = useCurrentUser();
-  const [selectedNivel, setSelectedNivel] = useState<NivelClase>('BASICO');
-  const [userChangedNivel, setUserChangedNivel] = useState(false);
-  const { data: clases, isLoading, isError, error, refetch } = useClases(selectedNivel);
-
-  useEffect(() => {
-    if (!userChangedNivel && user?.nivelRecomendado) {
-      setSelectedNivel(user.nivelRecomendado);
-    }
-  }, [user?.nivelRecomendado, userChangedNivel]);
-
-  function handleNivelChange(nivel: NivelClase) {
-    setUserChangedNivel(true);
-    setSelectedNivel(nivel);
-  }
+  const [searchTerm, setSearchTerm] = useState('');
+  const deferredSearchTerm = useDeferredValue(searchTerm);
+  const { data: clases, isLoading, isError, error, refetch } = useClases(deferredSearchTerm);
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -35,41 +15,21 @@ export default function CatalogoPage() {
         <div>
           <h1 className="font-display text-4xl font-semibold text-white">Catalogo</h1>
           <p className="mt-2 text-ink-secondary">
-            Explora clases filtradas por tu nivel recomendado.
+            Explora clases por temas y tecnicas.
           </p>
         </div>
 
-        <div className="w-full max-w-md">
-          <p className="mb-2 text-xs font-medium uppercase text-ink-secondary">Nivel</p>
-          <div className="grid grid-cols-3 rounded-lg border border-surface-border bg-surface-secondary p-1">
-            {nivelOptions.map((option) => {
-              const active = selectedNivel === option.value;
-
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  onClick={() => handleNivelChange(option.value)}
-                  className={[
-                    'min-h-10 rounded-md px-2 text-sm font-medium transition',
-                    active
-                      ? 'bg-brand-500 text-white'
-                      : 'text-white hover:bg-white/5 hover:text-ink-primary',
-                  ].join(' ')}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <label className="block w-full lg:max-w-md">
+          <span className="mb-2 block text-xs font-medium uppercase text-ink-secondary">Buscar etiqueta</span>
+          <input
+            type="search"
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            placeholder="Ej. flores, porcelana, principiantes"
+            className="h-12 w-full rounded-lg border border-surface-border bg-surface-secondary px-4 text-sm text-ink-primary outline-none transition placeholder:text-ink-muted focus:border-brand-500/60 focus:ring-2 focus:ring-brand-500/20"
+          />
+        </label>
       </div>
-
-      {user?.nivelRecomendado && !userChangedNivel && (
-        <p className="mb-5 text-sm text-ink-muted">
-          Mostrando automaticamente tu recomendacion inicial. Puedes cambiar el nivel cuando quieras.
-        </p>
-      )}
 
       {isLoading && (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -96,7 +56,9 @@ export default function CatalogoPage() {
         <div className="flex flex-col items-center gap-3 py-20 text-center">
           <p className="font-display text-2xl text-ink-primary">Sin clases disponibles</p>
           <p className="text-sm text-ink-muted">
-            Vuelve pronto, estamos preparando contenido para este nivel.
+            {deferredSearchTerm.trim()
+              ? 'No encontramos clases con esa etiqueta.'
+              : 'Vuelve pronto, estamos preparando nuevas clases.'}
           </p>
         </div>
       )}

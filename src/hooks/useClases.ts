@@ -2,12 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 
 import { clasesApi } from '@/api/clasesApi';
 import { QUERY_KEYS } from '@/constants';
-import type { NivelClase } from '@/types/auth.types';
 
-export function useClases(nivel?: NivelClase) {
+export function useClases(search?: string) {
   return useQuery({
-    queryKey: QUERY_KEYS.CLASES(nivel),
-    queryFn:  () => clasesApi.listar(nivel),
+    queryKey: QUERY_KEYS.CLASES(search),
+    queryFn:  () => clasesApi.listar(search),
   });
 }
 

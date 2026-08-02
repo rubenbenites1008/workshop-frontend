@@ -1,12 +1,10 @@
-import type { NivelClase } from '@/types/auth.types';
-
 export interface ClaseResumen {
   id: string;
   titulo: string;
   descripcionCorta: string;
+  etiquetas: string[];
   precio: number;
   thumbnailUrl: string | null;
-  nivel: NivelClase | null;
   ratingPromedio: number;
   totalValoraciones: number;
   totalEstudiantes: number;

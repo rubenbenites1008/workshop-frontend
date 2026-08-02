@@ -56,7 +56,7 @@ export default function MisClasesPage() {
           <div className="h-24 bg-gradient-brand sm:h-28" />
 
           <div className="px-6 pb-6 sm:px-8 sm:pb-8">
-            <div className="-mt-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="-mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-300">Mi aprendizaje</p>
                 <h1 className="mt-2 font-display text-3xl font-semibold text-ink-primary sm:text-4xl">

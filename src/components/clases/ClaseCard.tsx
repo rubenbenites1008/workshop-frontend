@@ -8,6 +8,7 @@ interface Props {
 export function ClaseCard({ clase }: Props) {
   const hasRating = clase.ratingPromedio > 0;
   const hasStudents = clase.totalEstudiantes > 0;
+  const etiquetas = clase.etiquetas ?? [];
 
   return (
     <Link
@@ -41,6 +42,16 @@ export function ClaseCard({ clase }: Props) {
         <p className="mt-3 line-clamp-2 flex-1 text-sm leading-6 text-ink-secondary">
           {clase.descripcionCorta}
         </p>
+
+        {etiquetas.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {etiquetas.slice(0, 4).map((etiqueta) => (
+              <span key={etiqueta} className="rounded-full border border-brand-500/20 bg-brand-500/10 px-2.5 py-1 text-xs text-brand-200">
+                {etiqueta}
+              </span>
+            ))}
+          </div>
+        )}
 
         <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-surface-border pt-4 text-xs text-ink-muted">
           {hasRating && (

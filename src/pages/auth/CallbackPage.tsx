@@ -49,19 +49,13 @@ export default function CallbackPage() {
             nombre: response.nombre,
             fotoUrl: response.fotoUrl ?? null,
             rol: response.rol,
-            nivelRecomendado: response.nivelRecomendado,
-            formularioNivelCompletado: response.formularioNivelCompletado,
           },
           response.expiresIn
         );
 
         toast.success(`¡Bienvenido, ${response.nombre}!`);
 
-        // Redirect según rol
-        const destination = response.formularioNivelPendiente && response.rol === 'ESTUDIANTE'
-          ? ROUTES.ONBOARDING_NIVEL
-          : getRedirectByRole(response.rol);
-        navigate(destination, { replace: true });
+        navigate(getRedirectByRole(response.rol), { replace: true });
       })
       .catch((err) => {
         const msg =

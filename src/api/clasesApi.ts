@@ -1,10 +1,13 @@
 import { apiGet } from '@/utils/apiHelper';
-import type { NivelClase } from '@/types/auth.types';
 import type { ClaseDetalle, ClaseResumen, Leccion } from '@/types/clase.types';
 
 export const clasesApi = {
-  listar: (nivel?: NivelClase): Promise<ClaseResumen[]> => {
-    const query = nivel ? `?nivel=${nivel}` : '';
+  listar: (search?: string): Promise<ClaseResumen[]> => {
+    const params = new URLSearchParams();
+
+    if (search?.trim()) params.set('search', search.trim());
+
+    const query = params.toString() ? `?${params.toString()}` : '';
     return apiGet<ClaseResumen[]>(`/api/classes${query}`);
   },
 

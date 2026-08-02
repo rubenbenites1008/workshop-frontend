@@ -5,7 +5,6 @@ import type { ApiResponse } from '@/types/api.types';
 import type {
   AuthResponse,
   AuthUser,
-  CompletarFormularioNivelPayload,
   RefreshTokenResponse,
 } from '@/types/auth.types';
 
@@ -34,17 +33,6 @@ export const authApi = {
   /** Devuelve los datos del usuario autenticado actual */
   getCurrentUser: async (): Promise<AuthUser> => {
     const { data } = await axiosClient.get<ApiResponse<AuthUser>>('/api/users/me');
-    return data.data;
-  },
-
-  /** Guarda el formulario inicial y devuelve el perfil actualizado */
-  completarFormularioNivel: async (
-    payload: CompletarFormularioNivelPayload
-  ): Promise<AuthUser> => {
-    const { data } = await axiosClient.post<ApiResponse<AuthUser>>(
-      '/api/users/me/level-form',
-      payload
-    );
     return data.data;
   },
 

@@ -98,16 +98,19 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
           )}
         </div>
 
-        {/* Mobile hamburger */}
-        <button
-          className="flex flex-col gap-1.5 rounded-md p-2 transition hover:bg-white md:hidden"
-          onClick={() => setMenuOpen((p) => !p)}
-          aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
-        >
-          <span className={`block h-0.5 w-5 bg-black transition-all ${menuOpen ? 'translate-y-2 rotate-45' : ''}`} />
-          <span className={`block h-0.5 w-5 bg-black transition-all ${menuOpen ? 'opacity-0' : ''}`} />
-          <span className={`block h-0.5 w-5 bg-black transition-all ${menuOpen ? '-translate-y-2 -rotate-45' : ''}`} />
-        </button>
+        {/* Mobile actions */}
+        <div className="flex items-center gap-2 md:hidden">
+          {isAuthenticated && <NotificationBell />}
+          <button
+            className="flex flex-col gap-1.5 rounded-md p-2 transition hover:bg-white"
+            onClick={() => setMenuOpen((p) => !p)}
+            aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
+          >
+            <span className={`block h-0.5 w-5 bg-black transition-all ${menuOpen ? 'translate-y-2 rotate-45' : ''}`} />
+            <span className={`block h-0.5 w-5 bg-black transition-all ${menuOpen ? 'opacity-0' : ''}`} />
+            <span className={`block h-0.5 w-5 bg-black transition-all ${menuOpen ? '-translate-y-2 -rotate-45' : ''}`} />
+          </button>
+        </div>
       </div>
 
       {/* Mobile menu */}
@@ -136,7 +139,7 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 
             <div className="mt-3 border-t border-surface-border pt-4">
               {isAuthenticated ? (
-                <button onClick={handleLogout} className="btn-ghost w-full">
+                <button onClick={handleLogout} className="btn-ghost w-full bg-gradient-brand text-black ">
                   Cerrar sesión
                 </button>
               ) : (

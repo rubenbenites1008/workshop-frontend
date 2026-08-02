@@ -8,13 +8,12 @@ export const ROUTES = {
   PLAYER:        '/clases/:claseId/leccion/:leccionId',
   MIS_CLASES:    '/mis-clases',
   PERFIL:        '/perfil',
-  ONBOARDING_NIVEL: '/mi-nivel',
   ADMIN:         '/admin',
   AUTH_CALLBACK: '/auth/callback',
 } as const;
 
 export const QUERY_KEYS = {
-  CLASES:         (nivel?: string) => ['clases', nivel ?? 'todos'] as const,
+  CLASES:         (search?: string) => ['clases', search?.trim() ?? ''] as const,
   CLASE_DETALLE:  (id: string) => ['clases', id] as const,
   CLASE_LECCIONES: (id: string) => ['clases', id, 'lecciones'] as const,
   MIS_CLASES:     ['mis-clases'] as const,

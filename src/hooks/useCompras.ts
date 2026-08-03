@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 
 import { comprasApi } from '@/api/comprasApi';
 import { QUERY_KEYS } from '@/constants';
-import type { RegistrarCompraPayload } from '@/types/compra.types';
+import type { CrearCheckoutPreferencePayload, RegistrarCompraPayload } from '@/types/compra.types';
 
 // ── Estudiante ────────────────────────────────────────────────────────────────
 
@@ -26,6 +26,22 @@ export function useRegistrarCompra() {
     },
     onError: (err: unknown) => {
       const msg = extractMsg(err) ?? 'No se pudo registrar la compra.';
+      toast.error(msg);
+    },
+  });
+}
+
+export function useCrearCheckoutMercadoPago() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: CrearCheckoutPreferencePayload) =>
+      comprasApi.crearCheckoutMercadoPago(payload),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.MIS_COMPRAS });
+    },
+    onError: (err: unknown) => {
+      const msg = extractMsg(err) ?? 'No se pudo iniciar el pago con Mercado Pago.';
       toast.error(msg);
     },
   });

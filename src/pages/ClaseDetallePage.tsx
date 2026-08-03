@@ -271,7 +271,7 @@ function CoursePurchasePanel({
           </Button>
         ) : estadoCompra === 'PENDIENTE' ? (
           <Button className="w-full" disabled>
-            Verificacion en curso
+            Pago en proceso
           </Button>
         ) : (
           <Button className="w-full" onClick={onComprar}>
@@ -282,7 +282,7 @@ function CoursePurchasePanel({
 
       {estadoCompra === 'PENDIENTE' && (
         <p className="mt-3 text-center text-xs leading-5 text-amber-300">
-          Tu pago esta siendo verificado. Te notificaremos pronto.
+          Estamos esperando la confirmacion de Mercado Pago.
         </p>
       )}
       {estadoCompra === 'RECHAZADO' && (

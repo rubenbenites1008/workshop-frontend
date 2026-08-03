@@ -1,7 +1,12 @@
 import { apiGet, apiPost } from '@/utils/apiHelper';
 import axiosClient from '@/api/axiosClient';
 import type { ApiResponse } from '@/types/api.types';
-import type { Compra, RegistrarCompraPayload } from '@/types/compra.types';
+import type {
+  CheckoutPreference,
+  Compra,
+  CrearCheckoutPreferencePayload,
+  RegistrarCompraPayload,
+} from '@/types/compra.types';
 
 export const comprasApi = {
   // Estudiante
@@ -10,6 +15,9 @@ export const comprasApi = {
 
   registrar: (payload: RegistrarCompraPayload): Promise<Compra> =>
     apiPost<Compra>('/api/purchases', payload),
+
+  crearCheckoutMercadoPago: (payload: CrearCheckoutPreferencePayload): Promise<CheckoutPreference> =>
+    apiPost<CheckoutPreference>('/api/purchases/checkout/mercado-pago', payload),
 
   // Admin
   listarTodas: (): Promise<Compra[]> =>

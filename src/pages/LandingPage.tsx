@@ -12,7 +12,7 @@ import { useAuthStore } from '@/store/authStore';
 const FAQS = [
   {
     question: 'Como accedo a mis clases?',
-    answer: 'Inicias sesion con Google, registras tu pago y accedes cuando el comprobante se verifica.',
+    answer: 'Inicias sesion con Google, pagas con Mercado Pago y accedes cuando la operacion se confirma.',
   },
   {
     question: 'Puedo continuar donde me quede?',
@@ -85,7 +85,7 @@ export default function LandingPage() {
 
             <div className="mt-10 grid max-w-xl grid-cols-3 gap-4 border-t border-surface-border pt-6">
               <Metric value={`${clases.length || 1}+`} label="clases" />
-              <Metric value="24h" label="verificacion" />
+              <Metric value="MP" label="pago seguro" />
               <Metric value="100%" label="online" />
             </div>
           </div>

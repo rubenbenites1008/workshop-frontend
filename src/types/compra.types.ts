@@ -9,9 +9,13 @@ export interface Compra {
   accesoOtorgado: boolean;
   creadoEn: string;
  
-  // Datos del comprobante
-  numeroOperacion: string | null;
-  comprobanteUrl: string | null;
+  // Datos de pago
+  numeroOperacion?: string | null;
+  comprobanteUrl?: string | null;
+  proveedorPago?: string | null;
+  mercadoPagoPreferenceId?: string | null;
+  mercadoPagoPaymentId?: string | null;
+  mercadoPagoStatus?: string | null;
  
   // Datos del estudiante (poblados por el backend en el endpoint admin)
   usuarioId: string | null;
@@ -31,6 +35,19 @@ export interface RegistrarCompraPayload {
   monto: number;
   numeroOperacion: string;
   comprobanteUrl: string;
+}
+
+export interface CrearCheckoutPreferencePayload {
+  claseId: string;
+}
+
+export interface CheckoutPreference {
+  compraId: string;
+  preferenceId?: string | null;
+  initPoint?: string | null;
+  sandboxInitPoint?: string | null;
+  estado: EstadoCompra;
+  accesoOtorgado: boolean;
 }
 
 export interface VerificarCompraPayload {

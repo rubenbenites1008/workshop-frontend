@@ -8,6 +8,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useMisCompras } from '@/hooks/useCompras';
 import type { UserRole } from '@/types/auth.types';
+import type { Compra } from '@/types/compra.types';
 
 const ROL_LABEL: Record<UserRole, string> = {
   ADMIN: 'Administrador',
@@ -21,11 +22,14 @@ export default function PerfilPage() {
   const { user, isLoading } = useCurrentUser();
   const { data: compras = [], isLoading: isLoadingCompras } = useMisCompras();
 
-  const activas = compras.filter((compra) => compra.accesoOtorgado).length;
-  const pendientes = compras.filter((compra) => compra.estado === 'PENDIENTE').length;
+  const activas = compras.filter((compra) => compra.accesoOtorgado && compra.claseId).length;
+  const comprasMembresia = compras.filter((compra) =>
+    compra.tipoCompra === 'MEMBRESIA' && !compra.claseId && !esIntentoCheckoutMembresia(compra)
+  );
+  const pendientes = comprasMembresia.filter((compra) => compra.estado === 'PENDIENTE').length;
   const completadas = 0;
 
-  const historial = [...compras].sort(
+  const historial = [...comprasMembresia].sort(
     (a, b) => new Date(b.creadoEn).getTime() - new Date(a.creadoEn).getTime(),
   );
 
@@ -91,8 +95,8 @@ export default function PerfilPage() {
             <h2 className="font-display text-2xl font-medium text-ink-primary sm:text-3xl">
               Historial de compras
             </h2>
-            {compras.length > 0 && (
-              <span className="chip shrink-0">{compras.length}</span>
+            {historial.length > 0 && (
+              <span className="chip shrink-0">{historial.length}</span>
             )}
           </div>
 
@@ -120,49 +124,32 @@ export default function PerfilPage() {
                 <table className="w-full min-w-[680px] border-separate border-spacing-y-2 text-sm">
                   <thead>
                     <tr className="text-left text-xs uppercase tracking-[0.12em] text-ink-muted">
-                      <th className="px-4 py-2 font-medium">Clase</th>
-                      <th className="px-4 py-2 font-medium">Fecha</th>
+                      <th className="px-4 py-2 font-medium">Membresia</th>
+                      <th className="px-4 py-2 font-medium">Compra</th>
+                      <th className="px-4 py-2 font-medium">Expira</th>
                       <th className="px-4 py-2 font-medium text-right">Monto</th>
-                      <th className="px-4 py-2 font-medium">Estado</th>
-                      <th className="px-4 py-2 font-medium text-right">Acciones</th>
+                      <th className="px-6 py-2 font-medium">Estado</th>
                     </tr>
                   </thead>
                   <tbody>
                     {historial.slice(0, HISTORIAL_LIMIT).map((compra) => (
                       <tr key={compra.compraId} className="bg-surface-tertiary/40 transition hover:bg-surface-tertiary/70">
-                        <td className="max-w-[240px] truncate rounded-l-xl px-4 py-3.5 font-display text-base text-ink-primary" title={compra.claseTitulo}>
-                          {compra.claseTitulo}
+                        <td className="max-w-[240px] rounded-l-xl px-4 py-3.5">
+                          <p className="font-display text-base text-ink-primary">
+                            Pase de {compra.planDuracionDias ?? '-'} dias
+                          </p>
                         </td>
                         <td className="whitespace-nowrap px-4 py-3.5 text-ink-secondary">
-                          {new Date(compra.creadoEn).toLocaleDateString('es-PE')}
+                          {formatDate(compra.creadoEn)}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3.5 text-right text-ink-secondary">
-                          S/ {compra.monto.toFixed(2)}
+                        <td className="whitespace-nowrap px-4 py-3.5 text-ink-secondary">
+                          {compra.accesoExpiraEn ? formatDate(compra.accesoExpiraEn) : expirationFallback(compra)}
                         </td>
-                        <td className="px-4 py-3.5">
+                        <td className="whitespace-nowrap px-4 py-3.5 pr-6 text-right text-ink-secondary">
+                          {formatCompraMoney(compra)}
+                        </td>
+                        <td className="whitespace-nowrap rounded-r-xl px-6 py-3.5">
                           <EstadoBadge estado={compra.estado} />
-                        </td>
-                        <td className="rounded-r-xl px-4 py-3.5">
-                          <div className="flex justify-end gap-2">
-                            <Link
-                              to={`/clases/${compra.claseId}`}
-                              className="inline-flex h-8 items-center gap-1.5 rounded border border-surface-border px-3 text-xs font-medium text-ink-secondary transition hover:border-brand-500/50 hover:text-brand-300"
-                            >
-                              <EyeIcon className="h-3.5 w-3.5" />
-                              Ver clase
-                            </Link>
-                            {compra.comprobanteUrl && (
-                              <a
-                                href={compra.comprobanteUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex h-8 items-center gap-1.5 rounded border border-surface-border px-3 text-xs font-medium text-ink-secondary transition hover:border-brand-500/50 hover:text-brand-300"
-                              >
-                                <ReceiptIcon className="h-3.5 w-3.5" />
-                                Comprobante
-                              </a>
-                            )}
-                          </div>
                         </td>
                       </tr>
                     ))}
@@ -206,31 +193,31 @@ function ProfileStat({ label, value }: { label: string; value: string | number }
   );
 }
 
-function EyeIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <path
-        d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="12" cy="12" r="2.8" stroke="currentColor" strokeWidth="1.7" />
-    </svg>
-  );
+function formatCompraMoney(compra: Compra) {
+  return new Intl.NumberFormat(localePorPais(compra.pais), {
+    style: 'currency',
+    currency: compra.moneda ?? 'PEN',
+  }).format(compra.monto);
 }
 
-function ReceiptIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <path
-        d="M6 3.5h12v17l-2.5-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 20.5v-17z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <path d="M8.5 8h7M8.5 11.5h7M8.5 15h4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  );
+function formatDate(value: string) {
+  return new Date(value).toLocaleDateString('es-PE');
+}
+
+function expirationFallback(compra: Compra) {
+  if (compra.estado === 'PENDIENTE') return 'Pendiente de confirmacion';
+  if (compra.estado === 'RECHAZADO') return 'No aplica';
+  return '-';
+}
+
+function esIntentoCheckoutMembresia(compra: Compra) {
+  return compra.tipoCompra === 'MEMBRESIA'
+    && compra.proveedorPago === 'MERCADO_PAGO'
+    && compra.estado === 'PENDIENTE';
+}
+
+function localePorPais(pais?: string | null) {
+  if (pais === 'MX') return 'es-MX';
+  if (pais === 'BR') return 'pt-BR';
+  return 'es-PE';
 }

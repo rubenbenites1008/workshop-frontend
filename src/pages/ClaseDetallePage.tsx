@@ -62,6 +62,7 @@ export default function ClaseDetallePage() {
   } = useMisCompras(isAuthenticated);
   const compraDeEstaClase = misCompras?.find((compra) => compra.claseId === claseId);
   const estadoCompra: EstadoCompra | undefined = compraDeEstaClase?.estado;
+  const proveedorPago = compraDeEstaClase?.proveedorPago ?? undefined;
   const tieneAcceso = compraDeEstaClase?.accesoOtorgado === true;
   const { data: progreso } = useProgreso(isAuthenticated && tieneAcceso ? (claseId ?? '') : '');
   const { data: valoraciones = [] } = useValoraciones(claseId ?? '');
@@ -136,11 +137,11 @@ export default function ClaseDetallePage() {
               comprasError={isAuthenticated && comprasError}
               onReintentarVerificacion={() => void refetchCompras()}
               estadoCompra={estadoCompra}
+              proveedorPago={proveedorPago}
               primeraLeccionId={primeraLeccionId}
               ultimaLeccionId={progreso?.ultimaLeccionId ?? undefined}
               leccionesVistas={progreso?.leccionesVistas ?? 0}
               claseId={clase.id}
-              precio={clase.precio}
               onComprar={() => setPurchaseOpen(true)}
               navigate={navigate}
             />
@@ -197,11 +198,11 @@ export default function ClaseDetallePage() {
             />
           </div>
 
-          <div className="rounded-lg border border-surface-border bg-surface-secondary p-5">
+          <div className="rounded-lg border border-brand-500 bg-surface-secondary p-5">
             <p className="text-xs uppercase tracking-[0.16em] text-brand-300">Incluye</p>
             <div className="mt-4 space-y-3 text-sm text-ink-secondary">
               <Included text={`${clase.lecciones.length} lecciones en video`} />
-              <Included text="Acceso permanente a la clase" />
+              <Included text="Acceso con membresia temporal" />
               <Included text="Seguimiento automatico de progreso" />
               <Included text="Certificado al completar" />
             </div>
@@ -220,11 +221,11 @@ interface PurchasePanelProps {
   comprasError: boolean;
   onReintentarVerificacion: () => void;
   estadoCompra: EstadoCompra | undefined;
+  proveedorPago: string | undefined;
   primeraLeccionId: string | undefined;
   ultimaLeccionId: string | undefined;
   leccionesVistas: number;
   claseId: string;
-  precio: number;
   onComprar: () => void;
   navigate: (to: string) => void;
 }
@@ -235,21 +236,25 @@ function CoursePurchasePanel({
   comprasError,
   onReintentarVerificacion,
   estadoCompra,
+  proveedorPago,
   primeraLeccionId,
   ultimaLeccionId,
   leccionesVistas,
   claseId,
-  precio,
   onComprar,
   navigate,
 }: PurchasePanelProps) {
   const destino = ultimaLeccionId ?? primeraLeccionId;
+  const esPagoMercadoPagoPendiente = estadoCompra === 'PENDIENTE' && proveedorPago === 'MERCADO_PAGO';
 
   return (
-    <div className="rounded-lg border border-surface-border bg-surface-secondary/95 p-5 shadow-xl shadow-black/20 backdrop-blur">
-      <p className="text-xs uppercase tracking-[0.16em] text-ink-muted">Inversion</p>
+    <div className="rounded-lg border border-brand-500 bg-surface-secondary/95 p-5 shadow-xl shadow-black/20 backdrop-blur">
+      <p className="text-xs uppercase tracking-[0.16em] text-ink-muted">Acceso por membresia</p>
       <p className="mt-1 font-display text-4xl font-semibold text-ink-primary">
-        {precio === 0 ? 'Gratis' : `S/ ${precio.toFixed(2)}`}
+        Desde S/ 15.00
+      </p>
+      <p className="mt-2 text-sm leading-6 text-ink-secondary">
+        Esta clase se desbloquea con una membresia temporal. 
       </p>
 
       <div className="mt-5">
@@ -269,20 +274,29 @@ function CoursePurchasePanel({
           >
             {leccionesVistas > 0 ? 'Continuar clase' : 'Comenzar clase'}
           </Button>
+        ) : esPagoMercadoPagoPendiente ? (
+          <Button className="w-full" onClick={onComprar}>
+            Continuar pago de membresia
+          </Button>
         ) : estadoCompra === 'PENDIENTE' ? (
           <Button className="w-full" disabled>
-            Pago en proceso
+            Revision en curso
           </Button>
         ) : (
           <Button className="w-full" onClick={onComprar}>
-            {estadoCompra === 'RECHAZADO' ? 'Reintentar pago' : 'Adquirir clase'}
+            {estadoCompra === 'RECHAZADO' ? 'Reintentar pago' : 'Ver membresias'}
           </Button>
         )}
       </div>
 
-      {estadoCompra === 'PENDIENTE' && (
+      {esPagoMercadoPagoPendiente && (
         <p className="mt-3 text-center text-xs leading-5 text-amber-300">
-          Estamos esperando la confirmacion de Mercado Pago.
+          Aun no recibimos un pago aprobado. Puedes continuar o intentar nuevamente.
+        </p>
+      )}
+      {estadoCompra === 'PENDIENTE' && !esPagoMercadoPagoPendiente && (
+        <p className="mt-3 text-center text-xs leading-5 text-amber-300">
+          Tu solicitud esta en revision.
         </p>
       )}
       {estadoCompra === 'RECHAZADO' && (
@@ -291,8 +305,8 @@ function CoursePurchasePanel({
         </p>
       )}
 
-      <div className="mt-5 border-t border-surface-border pt-4 text-xs leading-5 text-ink-muted">
-        Acceso permanente, progreso guardado y reproduccion protegida.
+      <div className="mt-5 border-t border-surface-border pt-4 text-xs leading-5 text-ink-primary">
+        Tu membresia activa desbloquea todas las clases disponibles.
       </div>
     </div>
   );

@@ -16,6 +16,11 @@ export interface Compra {
   mercadoPagoPreferenceId?: string | null;
   mercadoPagoPaymentId?: string | null;
   mercadoPagoStatus?: string | null;
+  tipoCompra?: 'CLASE' | 'MEMBRESIA' | string | null;
+  pais?: string | null;
+  moneda?: string | null;
+  planDuracionDias?: number | null;
+  accesoExpiraEn?: string | null;
  
   // Datos del estudiante (poblados por el backend en el endpoint admin)
   usuarioId: string | null;
@@ -23,11 +28,11 @@ export interface Compra {
   usuarioEmail: string | null;
  
   // Datos de la clase
-  claseId: string;
+  claseId: string | null;
   claseTitulo: string;
   claseDescripcionCorta: string;
   claseThumbnailUrl: string | null;
-  claseRatingPromedio: number;
+  claseRatingPromedio: number | null;
 }
  
 export interface RegistrarCompraPayload {
@@ -38,7 +43,17 @@ export interface RegistrarCompraPayload {
 }
 
 export interface CrearCheckoutPreferencePayload {
-  claseId: string;
+  pais: string;
+  duracionDias: number;
+}
+
+export interface MembershipPlan {
+  id: string;
+  pais: string;
+  moneda: string;
+  duracionDias: number;
+  precio: number;
+  nombre: string;
 }
 
 export interface CheckoutPreference {

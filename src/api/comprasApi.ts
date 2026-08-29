@@ -5,6 +5,7 @@ import type {
   CheckoutPreference,
   Compra,
   CrearCheckoutPreferencePayload,
+  MembershipPlan,
   RegistrarCompraPayload,
 } from '@/types/compra.types';
 
@@ -18,6 +19,9 @@ export const comprasApi = {
 
   crearCheckoutMercadoPago: (payload: CrearCheckoutPreferencePayload): Promise<CheckoutPreference> =>
     apiPost<CheckoutPreference>('/api/purchases/checkout/mercado-pago', payload),
+
+  planesMembresia: (pais: string): Promise<MembershipPlan[]> =>
+    apiGet<MembershipPlan[]>(`/api/purchases/membership-plans?pais=${encodeURIComponent(pais)}`),
 
   // Admin
   listarTodas: (): Promise<Compra[]> =>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { ClaseResumen } from '@/types/clase.types';
+import { getTagStyle } from '@/utils/tagStyles';
 
 interface Props {
   clase: ClaseResumen;
@@ -30,7 +31,7 @@ export function ClaseCard({ clase }: Props) {
         )}
         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/80 to-transparent" />
         <div className="absolute bottom-3 left-3 rounded-full border border-white/15 bg-black/60 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
-          {clase.precio === 0 ? 'Gratis' : `S/ ${clase.precio.toFixed(2)}`}
+          Pase temporal
         </div>
       </div>
 
@@ -46,7 +47,11 @@ export function ClaseCard({ clase }: Props) {
         {etiquetas.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-2">
             {etiquetas.slice(0, 4).map((etiqueta) => (
-              <span key={etiqueta} className="rounded-full border border-brand-500/20 bg-brand-500/10 px-2.5 py-1 text-xs text-brand-200">
+              <span
+                key={etiqueta}
+                className="rounded-full border px-2.5 py-1 text-xs font-medium"
+                style={getTagStyle(etiqueta)}
+              >
                 {etiqueta}
               </span>
             ))}

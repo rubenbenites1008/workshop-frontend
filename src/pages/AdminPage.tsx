@@ -27,7 +27,7 @@ export default function AdminPage() {
     verificadas: compras?.filter((c) => c.estado === 'VERIFICADO').length ?? 0,
     rechazadas:  compras?.filter((c) => c.estado === 'RECHAZADO').length ?? 0,
     ingresos:    compras
-      ?.filter((c) => c.estado === 'VERIFICADO')
+      ?.filter((c) => c.estado === 'VERIFICADO' && (!c.moneda || c.moneda === 'PEN'))
       .reduce((s, c) => s + c.monto, 0) ?? 0,
   }), [compras]);
 
@@ -76,7 +76,7 @@ export default function AdminPage() {
         <StatCard label="Compras totales"  value={stats.total} />
         <StatCard label="Pendientes"       value={stats.pendientes}  accent="amber" />
         <StatCard label="Verificadas"      value={stats.verificadas} accent="emerald" />
-        <StatCard label="Ingresos"         value={`S/ ${stats.ingresos.toFixed(2)}`} accent="brand" />
+        <StatCard label="Ingresos PEN"     value={`S/ ${stats.ingresos.toFixed(2)}`} accent="brand" />
       </div>
 
       {/* Filtros */}
@@ -223,7 +223,7 @@ export default function AdminPage() {
 
                     {/* Monto */}
                     <td className="px-4 py-3 font-medium text-ink-primary whitespace-nowrap">
-                      S/ {compra.monto.toFixed(2)}
+                      {formatCompraMoney(compra)}
                     </td>
 
                     {/* Fecha */}
@@ -366,7 +366,7 @@ function MobileCompraCard({
         <div className="flex-1 min-w-0">
           <p className="font-medium text-ink-primary truncate">{compra.claseTitulo}</p>
           <p className="text-xs text-ink-muted">
-            S/ {compra.monto.toFixed(2)} · {new Date(compra.creadoEn).toLocaleDateString('es-PE')}
+            {formatCompraMoney(compra)} · {new Date(compra.creadoEn).toLocaleDateString('es-PE')}
           </p>
         </div>
         <EstadoBadge estado={compra.estado} />
@@ -432,4 +432,17 @@ function MobileCompraCard({
       )}
     </div>
   );
+}
+
+function formatCompraMoney(compra: Compra) {
+  return new Intl.NumberFormat(localePorPais(compra.pais), {
+    style: 'currency',
+    currency: compra.moneda ?? 'PEN',
+  }).format(compra.monto);
+}
+
+function localePorPais(pais?: string | null) {
+  if (pais === 'MX') return 'es-MX';
+  if (pais === 'BR') return 'pt-BR';
+  return 'es-PE';
 }

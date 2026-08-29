@@ -10,6 +10,8 @@ interface Props {
 }
 
 export function Modal({ open, onClose, title, children, className = '' }: Props) {
+  const panelWidthClass = className || 'max-w-md';
+
   // Cerrar con Escape
   useEffect(() => {
     if (!open) return;
@@ -44,9 +46,9 @@ export function Modal({ open, onClose, title, children, className = '' }: Props)
       {/* Panel */}
       <div
         className={[
-          'relative z-10 w-full max-w-md rounded-lg border border-surface-border',
+          'relative z-10 w-full rounded-lg border border-surface-border',
           'bg-gray-900 shadow-xl animate-slide-up',
-          className,
+          panelWidthClass,
         ].join(' ')}
       >
         {/* Header */}

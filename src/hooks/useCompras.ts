@@ -47,6 +47,14 @@ export function useCrearCheckoutMercadoPago() {
   });
 }
 
+export function usePlanesMembresia(pais: string) {
+  return useQuery({
+    queryKey: ['membership-plans', pais],
+    queryFn: () => comprasApi.planesMembresia(pais),
+    staleTime: 1000 * 60 * 10,
+  });
+}
+
 // ── Admin ─────────────────────────────────────────────────────────────────────
 
 export function useAdminCompras() {

@@ -10,31 +10,39 @@ import { ProgresoBar } from '@/components/clases/ProgresoBar';
 import { ROUTES, QUERY_KEYS } from '@/constants';
 import { useAuth } from '@/hooks/useAuth';
 import { useMisCompras } from '@/hooks/useCompras';
-import { useProgreso } from '@/hooks/useProgreso';
 import { progresoApi } from '@/api/progresoApi';
 import type { Compra } from '@/types/compra.types';
+import type { ProgresoDetallado } from '@/types/progreso.types';
 import { extractErrorMessage } from '@/utils/apiHelper';
 
 export default function MisClasesPage() {
   const { user, isAuthenticated, isHydrated } = useAuth();
   const { data: compras = [], isLoading, isError, error, refetch } = useMisCompras(isAuthenticated);
 
-  const verificadas = compras.filter((compra) => compra.accesoOtorgado);
-  const pendientes = compras.filter((compra) => compra.estado === 'PENDIENTE');
-  const rechazadas = compras.filter((compra) => compra.estado === 'RECHAZADO');
-  const featured = verificadas[0];
-
+  const clasesVerificadas = compras.filter((compra) => compra.accesoOtorgado && compra.claseId);
+  const membresiaActiva = compras.find((compra) => compra.accesoOtorgado && compra.tipoCompra === 'MEMBRESIA' && !compra.claseId);
+  const comprasConEstadoVisible = compras.filter((compra) => !esIntentoCheckoutMembresia(compra));
+  const pendientes = comprasConEstadoVisible.filter((compra) => compra.estado === 'PENDIENTE');
+  const rechazadas = comprasConEstadoVisible.filter((compra) => compra.estado === 'RECHAZADO');
+  const tieneContenidoVisible = clasesVerificadas.length > 0 || pendientes.length > 0 || rechazadas.length > 0;
   // Progreso de cada clase activa, para poder contabilizar cuantas estan realmente completadas.
   // Comparte cache con useProgreso (misma queryKey), asi que no genera peticiones duplicadas.
   const progresoQueries = useQueries({
-    queries: verificadas.map((compra) => ({
-      queryKey: QUERY_KEYS.PROGRESO(compra.claseId),
-      queryFn: () => progresoApi.obtener(compra.claseId),
+    queries: clasesVerificadas.map((compra) => ({
+      queryKey: QUERY_KEYS.PROGRESO(compra.claseId ?? ''),
+      queryFn: () => progresoApi.obtener(compra.claseId ?? ''),
       enabled: isAuthenticated,
       staleTime: 1000 * 60 * 5,
     })),
   });
   const completadas = progresoQueries.filter((query) => query.data?.completado).length;
+  const clasesOrdenadas = clasesVerificadas
+    .map((compra, index) => ({
+      compra,
+      progreso: progresoQueries[index]?.data,
+    }))
+    .sort((a, b) => getProgressTime(b.progreso, b.compra) - getProgressTime(a.progreso, a.compra));
+  const featured = clasesOrdenadas[0];
 
   // Aun hidratando la sesion desde el storage local: evita parpadeo entre estados
   if (!isHydrated) {
@@ -58,18 +66,30 @@ export default function MisClasesPage() {
           <div className="px-6 pb-6 sm:px-8 sm:pb-8">
             <div className="-mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-300">Mi aprendizaje</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-black">Mi aprendizaje</p>
                 <h1 className="mt-2 font-display text-3xl font-semibold text-ink-primary sm:text-4xl">
                   Hola, {user?.nombre ?? 'estudiante'}.
                 </h1>
                 <p className="mt-2 max-w-xl text-sm leading-6 text-ink-secondary">
                   Continua donde lo dejaste y manten visible tu avance.
                 </p>
+                {membresiaActiva && (
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <span
+                      className="chip border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
+                      title={membresiaActiva.accesoExpiraEn
+                        ? `Vigente hasta ${new Date(membresiaActiva.accesoExpiraEn).toLocaleDateString('es-PE')}`
+                        : undefined}
+                    >
+                      Membresia Activa
+                    </span>
+                  </div>
+                )}
               </div>
               <div className="pb-1">
                 <Link
                   to={ROUTES.CATALOGO}
-                  className="inline-flex h-10 items-center justify-center rounded border border-surface-border px-4 text-sm font-medium text-ink-secondary transition hover:border-brand-500/50 hover:text-brand-300"
+                  className="inline-flex h-10 items-center justify-center rounded border border-brand-500 px-4 text-sm font-medium text-ink-secondary transition hover:border-brand-500/50 hover:text-brand-300"
                 >
                   Explorar catalogo
                 </Link>
@@ -78,7 +98,7 @@ export default function MisClasesPage() {
           </div>
 
           <div className="grid gap-px bg-surface-border sm:grid-cols-3">
-            <ProfileStat label="Activas" value={verificadas.length} />
+            <ProfileStat label="Activas" value={clasesVerificadas.length} />
             <ProfileStat label="Pendientes" value={pendientes.length} />
             <ProfileStat label="Completadas" value={completadas} />
           </div>
@@ -100,11 +120,11 @@ export default function MisClasesPage() {
           </div>
         )}
 
-        {!isLoading && !isError && compras.length === 0 && (
+        {!isLoading && !isError && !tieneContenidoVisible && (
           <div className="card mt-6 rounded-2xl px-6 py-20 text-center">
             <p className="font-display text-3xl text-ink-primary">Tu biblioteca esta lista para empezar</p>
             <p className="mx-auto mt-2 max-w-md text-sm text-ink-muted">
-              Explora el catalogo y adquiere tu primera clase para construir una ruta de aprendizaje.
+              Explora el catalogo y elige una membresia temporal para desbloquear tus clases.
             </p>
             <Link
               to={ROUTES.CATALOGO}
@@ -115,19 +135,23 @@ export default function MisClasesPage() {
           </div>
         )}
 
-        {!isLoading && !isError && compras.length > 0 && (
+        {!isLoading && !isError && tieneContenidoVisible && (
           <div className="mt-6 space-y-6">
             {featured && (
-              <div className="overflow-hidden rounded-2xl border border-brand-500/25 bg-surface-secondary p-0 shadow-card">
-                <ContinueLearning compra={featured} />
+              <div className="overflow-hidden rounded-2xl border border-brand-400/45 bg-gradient-to-br from-brand-500/20 via-surface-secondary to-surface-secondary p-0 shadow-2xl shadow-brand-900/25">
+                <ContinueLearning compra={featured.compra} progreso={featured.progreso} />
               </div>
             )}
 
-            {verificadas.length > 0 && (
-              <LearningSection title="Clases activas" description="Tus clases con acceso habilitado.">
-                <div className="grid gap-4 md:grid-cols-2">
-                  {verificadas.map((compra) => (
-                    <LearningCard key={compra.compraId} compra={compra} />
+            {clasesVerificadas.length > 0 && (
+              <LearningSection title="Clases activas" description="Listado ordenado por tus ultimas clases vistas.">
+                <div className="divide-y divide-surface-border overflow-hidden rounded-xl border border-surface-border bg-surface-tertiary/30">
+                  {clasesOrdenadas.map(({ compra, progreso }) => (
+                    <LearningListItem
+                      key={`${compra.compraId}-${compra.claseId}`}
+                      compra={compra}
+                      progreso={progreso}
+                    />
                   ))}
                 </div>
               </LearningSection>
@@ -240,15 +264,16 @@ function ClockIcon({ className }: { className?: string }) {
   );
 }
 
-function ContinueLearning({ compra }: { compra: Compra }) {
-  const { data: progreso } = useProgreso(compra.claseId);
+function ContinueLearning({ compra, progreso }: { compra: Compra; progreso?: ProgresoDetallado }) {
+  const claseId = compra.claseId ?? '';
   const destino = progreso?.ultimaLeccionId
-    ? `/clases/${compra.claseId}/leccion/${progreso.ultimaLeccionId}`
-    : `/clases/${compra.claseId}`;
+    ? `/clases/${claseId}/leccion/${progreso.ultimaLeccionId}`
+    : `/clases/${claseId}`;
 
   return (
-    <div className="bg-brand-500/10 lg:grid lg:grid-cols-[360px_1fr]">
-      <div className="aspect-video bg-surface-tertiary lg:aspect-auto">
+    <div className="relative lg:grid lg:grid-cols-[420px_1fr]">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.08),transparent_35%)]" />
+      <div className="relative aspect-video bg-surface-tertiary lg:aspect-auto">
         {compra.claseThumbnailUrl ? (
           <img src={compra.claseThumbnailUrl} alt={compra.claseTitulo} className="h-full w-full object-cover" />
         ) : (
@@ -257,12 +282,25 @@ function ContinueLearning({ compra }: { compra: Compra }) {
           </div>
         )}
       </div>
-      <div className="flex flex-col justify-center p-6">
-        <p className="text-xs uppercase tracking-[0.18em] text-brand-300">Continua aprendiendo</p>
-        <h2 className="mt-2 font-display text-4xl font-semibold text-ink-primary">{compra.claseTitulo}</h2>
+      <div className="relative flex flex-col justify-center p-6 sm:p-8 lg:p-10">
+        <div className="mb-4 w-fit rounded-full border border-brand-300/40 bg-brand-300/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-brand-200">
+          Continua aprendiendo
+        </div>
+        <h2 className="font-display text-4xl font-semibold leading-tight text-ink-primary sm:text-5xl">
+          {compra.claseTitulo}
+        </h2>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-ink-secondary">{compra.claseDescripcionCorta}</p>
-        <div className="mt-5 max-w-md">
-          {progreso ? <ProgresoBar porcentaje={progreso.porcentaje} completado={progreso.completado} /> : <div className="h-2 rounded bg-surface-border" />}
+        <div className="mt-6 max-w-xl">
+          {progreso ? (
+            <>
+              <ProgresoBar porcentaje={progreso.porcentaje} completado={progreso.completado} />
+              <p className="mt-3 text-xs text-ink-muted">
+                {progreso.leccionesVistas} de {progreso.totalLecciones} lecciones completadas
+              </p>
+            </>
+          ) : (
+            <div className="h-2 rounded bg-surface-border" />
+          )}
         </div>
         <div className="mt-6">
           <Link
@@ -277,16 +315,16 @@ function ContinueLearning({ compra }: { compra: Compra }) {
   );
 }
 
-function LearningCard({ compra }: { compra: Compra }) {
-  const { data: progreso } = useProgreso(compra.claseId);
+function LearningListItem({ compra, progreso }: { compra: Compra; progreso?: ProgresoDetallado }) {
+  const claseId = compra.claseId ?? '';
   const destino = progreso?.ultimaLeccionId
-    ? `/clases/${compra.claseId}/leccion/${progreso.ultimaLeccionId}`
-    : `/clases/${compra.claseId}`;
+    ? `/clases/${claseId}/leccion/${progreso.ultimaLeccionId}`
+    : `/clases/${claseId}`;
 
   return (
-    <article className="rounded-xl border border-surface-border bg-surface-tertiary/40 p-4 transition hover:border-brand-500/35 hover:bg-surface-tertiary/70">
-      <div className="flex gap-4">
-        <div className="h-24 w-36 shrink-0 overflow-hidden rounded bg-surface-tertiary">
+    <article className="flex flex-col gap-4 p-4 transition hover:bg-surface-tertiary/60 sm:flex-row sm:items-center">
+      <div className="flex min-w-0 flex-1 gap-4">
+        <div className="h-20 w-28 shrink-0 overflow-hidden rounded bg-surface-tertiary sm:h-24 sm:w-36">
           {compra.claseThumbnailUrl ? (
             <img src={compra.claseThumbnailUrl} alt={compra.claseTitulo} className="h-full w-full object-cover" />
           ) : (
@@ -296,20 +334,24 @@ function LearningCard({ compra }: { compra: Compra }) {
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <Link to={`/clases/${compra.claseId}`} className="font-display text-xl font-medium leading-tight text-ink-primary hover:text-brand-200">
+          <Link to={`/clases/${claseId}`} className="font-display text-xl font-medium leading-tight text-ink-primary hover:text-brand-200">
             {compra.claseTitulo}
           </Link>
           <p className="mt-2 line-clamp-2 text-sm text-ink-muted">{compra.claseDescripcionCorta}</p>
+          <div className="mt-3 max-w-md">
+            {progreso ? (
+              <ProgresoBar porcentaje={progreso.porcentaje} completado={progreso.completado} size="sm" />
+            ) : (
+              <div className="h-1.5 rounded-full bg-surface-border" />
+            )}
+          </div>
         </div>
       </div>
-      <div className="mt-4">
-        {progreso ? <ProgresoBar porcentaje={progreso.porcentaje} completado={progreso.completado} size="sm" /> : <div className="h-1.5 rounded-full bg-surface-border" />}
-      </div>
-      <div className="mt-4 flex items-center justify-between gap-3">
-        <p className="text-xs text-ink-muted">
-          {progreso ? `${progreso.leccionesVistas} de ${progreso.totalLecciones} lecciones completadas` : 'Preparando progreso'}
-        </p>
-        <Link to={destino} className="text-sm font-medium text-brand-300 hover:text-brand-200">
+
+      <div className="flex shrink-0 items-center justify-between gap-4 sm:w-56 sm:justify-end">
+        <div className="text-left sm:text-right">
+        </div>
+        <Link to={destino} className="inline-flex h-9 items-center justify-center rounded border border-brand-500/35 px-3 text-sm font-medium text-brand-300 transition hover:bg-brand-500/10 hover:text-brand-200">
           Continuar
         </Link>
       </div>
@@ -318,6 +360,7 @@ function LearningCard({ compra }: { compra: Compra }) {
 }
 
 function PurchaseStatusCard({ compra }: { compra: Compra }) {
+  const monto = formatCompraMoney(compra);
   return (
     <article className="rounded-xl border border-surface-border bg-surface-tertiary/40 p-4">
       <div className="flex items-start gap-4">
@@ -327,17 +370,47 @@ function PurchaseStatusCard({ compra }: { compra: Compra }) {
           ) : null}
         </div>
         <div className="min-w-0 flex-1">
-          <Link to={`/clases/${compra.claseId}`} className="block truncate font-medium text-ink-primary hover:text-brand-200">
-            {compra.claseTitulo}
-          </Link>
+          {compra.claseId ? (
+            <Link to={`/clases/${compra.claseId}`} className="block truncate font-medium text-ink-primary hover:text-brand-200">
+              {compra.claseTitulo}
+            </Link>
+          ) : (
+            <p className="block truncate font-medium text-ink-primary">{compra.claseTitulo}</p>
+          )}
           <p className="mt-1 text-xs text-ink-muted">
-            S/ {compra.monto.toFixed(2)} - {new Date(compra.creadoEn).toLocaleDateString('es-PE')}
+            {monto} - {new Date(compra.creadoEn).toLocaleDateString('es-PE')}
           </p>
         </div>
         <EstadoBadge estado={compra.estado} />
       </div>
     </article>
   );
+}
+
+function formatCompraMoney(compra: Compra) {
+  return new Intl.NumberFormat(localePorPais(compra.pais), {
+    style: 'currency',
+    currency: compra.moneda ?? 'PEN',
+  }).format(compra.monto);
+}
+
+function localePorPais(pais?: string | null) {
+  if (pais === 'MX') return 'es-MX';
+  if (pais === 'BR') return 'pt-BR';
+  return 'es-PE';
+}
+
+function esIntentoCheckoutMembresia(compra: Compra) {
+  return compra.tipoCompra === 'MEMBRESIA'
+    && compra.proveedorPago === 'MERCADO_PAGO'
+    && compra.estado === 'PENDIENTE';
+}
+
+function getProgressTime(progreso: ProgresoDetallado | undefined, compra: Compra) {
+  if (progreso?.actualizadoEn) {
+    return new Date(progreso.actualizadoEn).getTime();
+  }
+  return new Date(compra.creadoEn).getTime();
 }
 
 function LearningSection({ title, description, children }: { title: string; description: string; children: ReactNode }) {

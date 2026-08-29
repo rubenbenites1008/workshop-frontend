@@ -8,6 +8,7 @@ export interface ClaseResumen {
   ratingPromedio: number;
   totalValoraciones: number;
   totalEstudiantes: number;
+  creadoEn?: string;
 }
 
 export interface Leccion {
